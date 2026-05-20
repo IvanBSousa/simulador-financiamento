@@ -4,6 +4,7 @@ import caixa.dto.EntradaDTO;
 import caixa.dto.MemoriaCalculoDTO;
 import caixa.dto.SimulacaoRequestDTO;
 import caixa.dto.SimulacaoResponseDTO;
+import caixa.exceptions.NotFoundException;
 import caixa.mapper.SimulacaoRequestMapper;
 import caixa.mapper.SimulacaoResponseMapper;
 import caixa.model.Simulacao;
@@ -28,7 +29,7 @@ public class SimulacaoService {
     public SimulacaoResponseDTO consultaPorId(Long id) {
         var simulacaoResponse = simulacaoRepository.findById(id);
         if (simulacaoResponse == null) {
-            throw new RuntimeException("não encontrato");
+            throw new NotFoundException("Simulação com ID " + id + " não encontrada!");
         }
         return SimulacaoResponseMapper.toDTO(simulacaoResponse);
     }
