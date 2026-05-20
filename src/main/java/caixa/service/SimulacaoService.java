@@ -6,7 +6,6 @@ import caixa.dto.SimulacaoRequestDTO;
 import caixa.dto.SimulacaoResponseDTO;
 import caixa.mapper.SimulacaoRequestMapper;
 import caixa.mapper.SimulacaoResponseMapper;
-import caixa.model.MemoriaCalculo;
 import caixa.model.Simulacao;
 import caixa.repository.SimulacaoRepository;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -64,16 +63,6 @@ public class SimulacaoService {
 
         simulacaoRepository.persist(simulacao);
 
-    }
-
-    private BigDecimal calculaTotalJuros(BigDecimal valor, BigDecimal taxaMensal, int meses) {
-        BigDecimal valorFinal = new BigDecimal(String.valueOf(calculaValorFinal(valor, taxaMensal, meses)));
-        return valorFinal.subtract(valor);
-    }
-
-    private BigDecimal calculaValorFinal(BigDecimal valor, BigDecimal taxaMensal, int meses) {
-        double vf = valor.doubleValue() * Math.pow(1 + taxaMensal.doubleValue(), meses);
-        return BigDecimal.valueOf(vf).setScale(2, RoundingMode.HALF_UP);
     }
 
     private List<MemoriaCalculoDTO> calcularMemoria(BigDecimal valorInicial, BigDecimal taxaMensal, int prazo){
