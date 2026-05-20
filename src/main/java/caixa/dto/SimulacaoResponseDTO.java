@@ -3,7 +3,7 @@ package caixa.dto;
 import java.math.BigDecimal;
 import java.util.List;
 
-public record SimulacaoDTO(
+public record SimulacaoResponseDTO(
         Long id,
         BigDecimal valorTotalFinal,
         BigDecimal valorTotalJuros,

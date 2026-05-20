@@ -1,13 +1,12 @@
 package caixa.mapper;
 
-import caixa.dto.SimulacaoDTO;
+import caixa.dto.SimulacaoRequestDTO;
 import caixa.model.Simulacao;
 
-public class SimulacaoMapper {
+public class SimulacaoRequestMapper {
 
-    public static SimulacaoDTO toDTO(Simulacao simulacao) {
-        return new SimulacaoDTO(
-                simulacao.getId(),
+    public static SimulacaoRequestDTO toDTO(Simulacao simulacao) {
+        return new SimulacaoRequestDTO(
                 simulacao.getValorTotalFinal(),
                 simulacao.getValorTotalJuros(),
                 simulacao.getMemoriaCalculo()
@@ -17,10 +16,9 @@ public class SimulacaoMapper {
         );
     }
 
-    public static Simulacao toEntity(SimulacaoDTO dto) {
+    public static Simulacao toEntity(SimulacaoRequestDTO dto) {
 
         Simulacao simulacao = new Simulacao();
-        simulacao.setId(dto.id());
         simulacao.setValorTotalFinal(dto.valorTotalFinal());
         simulacao.setValorTotalJuros(dto.valorTotalJuros());
         simulacao.setMemoriaCalculo(dto.memoriaCalculoDTO()

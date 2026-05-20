@@ -1,10 +1,12 @@
 package caixa.model;
 
+import jakarta.persistence.Embeddable;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 
+@Embeddable
 public class MemoriaCalculo {
 
     private int mes;

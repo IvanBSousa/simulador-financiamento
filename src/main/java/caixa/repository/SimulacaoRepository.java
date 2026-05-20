@@ -2,6 +2,8 @@ package caixa.repository;
 
 import caixa.model.Simulacao;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
+import jakarta.enterprise.context.ApplicationScoped;
 
-public interface SimulacaoRepository extends PanacheRepository<Simulacao> {
+@ApplicationScoped
+public class SimulacaoRepository implements PanacheRepository<Simulacao> {
 }

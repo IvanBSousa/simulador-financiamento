@@ -1,9 +1,6 @@
 package caixa.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -19,6 +16,11 @@ public class Simulacao {
 
     private BigDecimal valorTotalJuros;
 
+    @ElementCollection
+    @CollectionTable(
+            name = "memoria_calculo",
+            joinColumns = @JoinColumn(name = "simulacao_id")
+    )
     private List<MemoriaCalculo> memoriaCalculo;
 
     public Long getId() {
