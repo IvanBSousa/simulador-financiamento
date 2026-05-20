@@ -8,6 +8,9 @@ public class SimulacaoResponseMapper {
     public static SimulacaoResponseDTO toDTO(Simulacao simulacao) {
         return new SimulacaoResponseDTO(
                 simulacao.getId(),
+                simulacao.getValorInicial(),
+                simulacao.getTaxaJurosMensal(),
+                simulacao.getPrazoMeses(),
                 simulacao.getValorTotalFinal(),
                 simulacao.getValorTotalJuros(),
                 simulacao.getMemoriaCalculo()
@@ -21,6 +24,9 @@ public class SimulacaoResponseMapper {
 
         Simulacao simulacao = new Simulacao();
         simulacao.setId(dto.id());
+        simulacao.setValorInicial(dto.valorInicial());
+        simulacao.setTaxaJurosMensal(dto.taxaJuros());
+        simulacao.setPrazoMeses(dto.prazo());
         simulacao.setValorTotalFinal(dto.valorTotalFinal());
         simulacao.setValorTotalJuros(dto.valorTotalJuros());
         simulacao.setMemoriaCalculo(dto.memoriaCalculoDTO()

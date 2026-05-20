@@ -1,6 +1,7 @@
 package caixa.resource;
 
 import caixa.dto.EntradaDTO;
+import caixa.dto.SimulacaoResponseDTO;
 import caixa.service.SimulacaoService;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -23,5 +24,14 @@ public class SimulacaoResource {
 
         simulacaoService.criaSimulacao(entradaDTO);
         return Response.status(Response.Status.CREATED).build();
+    }
+
+    @GET
+    @Path("simulacao-consulta/{id}")
+    public Response consultaSimulacaoPorId(@PathParam("id") Long id) {
+
+        SimulacaoResponseDTO simulacao = simulacaoService.consultaPorId(id);
+
+        return Response.ok(simulacao).build();
     }
 }

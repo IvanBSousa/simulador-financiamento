@@ -12,6 +12,12 @@ public class Simulacao {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private BigDecimal valorInicial;
+
+    private BigDecimal taxaJurosMensal;
+
+    private int prazoMeses;
+
     private BigDecimal valorTotalFinal;
 
     private BigDecimal valorTotalJuros;
@@ -55,8 +61,35 @@ public class Simulacao {
         this.memoriaCalculo = memoriaCalculo;
     }
 
-    public Simulacao(Long id, BigDecimal valorTotalFinal, BigDecimal valorTotalJuros, List<MemoriaCalculo> memoriaCalculo) {
+    public BigDecimal getValorInicial() {
+        return valorInicial;
+    }
+
+    public void setValorInicial(BigDecimal valorInicial) {
+        this.valorInicial = valorInicial;
+    }
+
+    public BigDecimal getTaxaJurosMensal() {
+        return taxaJurosMensal;
+    }
+
+    public void setTaxaJurosMensal(BigDecimal taxaJurosMensal) {
+        this.taxaJurosMensal = taxaJurosMensal;
+    }
+
+    public int getPrazoMeses() {
+        return prazoMeses;
+    }
+
+    public void setPrazoMeses(int prazoMeses) {
+        this.prazoMeses = prazoMeses;
+    }
+
+    public Simulacao(Long id, BigDecimal valorInicial, BigDecimal taxaJurosMensal, int prazoMeses, BigDecimal valorTotalFinal, BigDecimal valorTotalJuros, List<MemoriaCalculo> memoriaCalculo) {
         this.id = id;
+        this.valorInicial = valorInicial;
+        this.taxaJurosMensal = taxaJurosMensal;
+        this.prazoMeses = prazoMeses;
         this.valorTotalFinal = valorTotalFinal;
         this.valorTotalJuros = valorTotalJuros;
         this.memoriaCalculo = memoriaCalculo;
