@@ -1,4 +1,4 @@
-package caixa;
+package caixa.unittests;
 
 import caixa.dto.MemoriaCalculoDTO;
 import caixa.dto.SimulacaoResponseDTO;

@@ -1,4 +1,4 @@
-package caixa;
+package caixa.unittests;
 
 import caixa.dto.EntradaDTO;
 import caixa.dto.MemoriaCalculoDTO;
@@ -226,7 +226,7 @@ class SimulacaoServiceTest {
 
         RuntimeException erro = assertThrows(RuntimeException.class, () -> service.consultaPorId(99L));
 
-        assertEquals("não encontrato", erro.getMessage());
+        assertEquals("Simulação com ID 99 não encontrada!", erro.getMessage());
     }
 
     @Test
