@@ -1,6 +1,7 @@
 package caixa.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Positive;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -12,14 +13,22 @@ public class Simulacao {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "valor_inicial", nullable = false)
+    @Positive()
     private BigDecimal valorInicial;
 
+    @Column(name = "taxa_juros_mensal", nullable = false)
+    @Positive()
     private BigDecimal taxaJurosMensal;
 
+    @Column(name = "prazo_meses", nullable = false)
+    @Positive()
     private int prazoMeses;
 
+    @Column(name = "valor_total_final")
     private BigDecimal valorTotalFinal;
 
+    @Column(name = "valor_total_juros")
     private BigDecimal valorTotalJuros;
 
     @ElementCollection
@@ -85,7 +94,8 @@ public class Simulacao {
         this.prazoMeses = prazoMeses;
     }
 
-    public Simulacao(Long id, BigDecimal valorInicial, BigDecimal taxaJurosMensal, int prazoMeses, BigDecimal valorTotalFinal, BigDecimal valorTotalJuros, List<MemoriaCalculo> memoriaCalculo) {
+    public Simulacao(Long id, BigDecimal valorInicial, BigDecimal taxaJurosMensal, int prazoMeses,
+                     BigDecimal valorTotalFinal, BigDecimal valorTotalJuros, List<MemoriaCalculo> memoriaCalculo) {
         this.id = id;
         this.valorInicial = valorInicial;
         this.taxaJurosMensal = taxaJurosMensal;

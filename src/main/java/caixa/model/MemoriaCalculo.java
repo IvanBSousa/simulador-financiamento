@@ -1,8 +1,7 @@
 package caixa.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 
@@ -11,10 +10,13 @@ public class MemoriaCalculo {
 
     private int mes;
 
+    @Column(name = "saldo_inicial")
     private BigDecimal saldoIncial;
 
+    @Column(name = "juro_mes")
     private BigDecimal juroMes;
 
+    @Column(name = "saldo_final")
     private BigDecimal saldoFinal;
 
     public int getMes() {

@@ -37,16 +37,16 @@ public class SimulacaoService {
     @Transactional
     public void criaSimulacao(EntradaDTO entradaDTO) {
 
-        List<MemoriaCalculoDTO> memoria = calcularMemoria(
+        List<MemoriaCalculoDTO> memoriaCalculo = calcularMemoria(
                 entradaDTO.valorInicial(),
                 entradaDTO.taxaJurosMensal(),
                 entradaDTO.prazoMeses()
         );
 
-        MemoriaCalculoDTO ultimo = memoria.getLast();
-        BigDecimal ultimoSaldoFinalMes = ultimo.saldoFinal();
+        MemoriaCalculoDTO ultimoValor = memoriaCalculo.getLast();
+        BigDecimal valorTotal = ultimoValor.saldoFinal();
 
-        BigDecimal valorTotalJuros = memoria.stream()
+        BigDecimal valorTotalJuros = memoriaCalculo.stream()
                 .map(MemoriaCalculoDTO::juroMes)
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                 .setScale(2, RoundingMode.HALF_UP);
@@ -55,9 +55,9 @@ public class SimulacaoService {
                 entradaDTO.valorInicial(),
                 entradaDTO.taxaJurosMensal(),
                 entradaDTO.prazoMeses(),
-                ultimoSaldoFinalMes,
+                valorTotal,
                 valorTotalJuros,
-                memoria
+                memoriaCalculo
         );
 
         Simulacao simulacao = SimulacaoRequestMapper.toEntity(simulacaoDTO);
@@ -71,10 +71,11 @@ public class SimulacaoService {
 
         BigDecimal saldoAnterior = valorInicial;
         BigDecimal saldo = saldoAnterior;
+        BigDecimal taxaDecimal = taxaMensal.movePointLeft(2);
 
         for (int mes = 1; mes <= prazo; mes++) {
             saldoAnterior = saldo;
-            BigDecimal juros = saldo.multiply(taxaMensal.divide(BigDecimal.valueOf(100)).setScale(2, RoundingMode.HALF_UP)).setScale(2, RoundingMode.HALF_UP);
+            BigDecimal juros = saldo.multiply(taxaDecimal).setScale(2, RoundingMode.HALF_UP);
             BigDecimal saldoFinalMes = saldo.add(juros).setScale(2, RoundingMode.HALF_UP);
             saldo = saldoFinalMes;
 
