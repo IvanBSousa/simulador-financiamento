@@ -1,6 +1,6 @@
 package caixa.unittests;
 
-import caixa.dto.EntradaDTO;
+import caixa.dto.SimulacaoEntradaDTO;
 import caixa.dto.SimulacaoResponseDTO;
 import caixa.resource.SimulacaoResource;
 import caixa.service.SimulacaoService;
@@ -19,7 +19,7 @@ class SimulacaoResourceTest {
     void deveRetornarCreatedAoSimularFinanciamento() {
         SimulacaoService service = mock(SimulacaoService.class);
         SimulacaoResource resource = new SimulacaoResource(service);
-        EntradaDTO entrada = new EntradaDTO(new BigDecimal("1000.00"), new BigDecimal("1.00"), 12);
+        SimulacaoEntradaDTO entrada = new SimulacaoEntradaDTO(new BigDecimal("1000.00"), new BigDecimal("1.00"), 12);
 
         Response response = resource.simulaFinanciamento(entrada);
 
@@ -31,7 +31,7 @@ class SimulacaoResourceTest {
     void devePropagarErroAoSimularFinanciamentoComFalhaNoService() {
         SimulacaoService service = mock(SimulacaoService.class);
         SimulacaoResource resource = new SimulacaoResource(service);
-        EntradaDTO entrada = new EntradaDTO(null, new BigDecimal("1.00"), 12);
+        SimulacaoEntradaDTO entrada = new SimulacaoEntradaDTO(null, new BigDecimal("1.00"), 12);
 
         doThrow(new NullPointerException()).when(service).criaSimulacao(entrada);
 

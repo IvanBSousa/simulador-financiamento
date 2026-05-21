@@ -1,7 +1,7 @@
 package caixa.service;
 
-import caixa.dto.EntradaDTO;
-import caixa.dto.MemoriaCalculoDTO;
+import caixa.dto.ResultadoSimulacaoDTO;
+import caixa.dto.SimulacaoEntradaDTO;
 import caixa.dto.SimulacaoRequestDTO;
 import caixa.dto.SimulacaoResponseDTO;
 import caixa.exceptions.NotFoundException;
@@ -12,18 +12,15 @@ import caixa.repository.SimulacaoRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.List;
-
 @ApplicationScoped
 public class SimulacaoService {
 
     private final SimulacaoRepository simulacaoRepository;
+    private final SimuladorFinanciamentoCalculator calculator;
 
-    public SimulacaoService(SimulacaoRepository simulacaoRepository) {
+    public SimulacaoService(SimulacaoRepository simulacaoRepository, SimuladorFinanciamentoCalculator calculator) {
         this.simulacaoRepository = simulacaoRepository;
+        this.calculator = calculator;
     }
 
     public SimulacaoResponseDTO consultaPorId(Long id) {
@@ -35,58 +32,26 @@ public class SimulacaoService {
     }
 
     @Transactional
-    public void criaSimulacao(EntradaDTO entradaDTO) {
+    public void criaSimulacao(SimulacaoEntradaDTO entradaDTO) {
 
-        List<MemoriaCalculoDTO> memoriaCalculo = calcularMemoria(
+        ResultadoSimulacaoDTO resultado = calculator.calcular(
                 entradaDTO.valorInicial(),
                 entradaDTO.taxaJurosMensal(),
                 entradaDTO.prazoMeses()
         );
 
-        MemoriaCalculoDTO ultimoValor = memoriaCalculo.getLast();
-        BigDecimal valorTotal = ultimoValor.saldoFinal();
-
-        BigDecimal valorTotalJuros = memoriaCalculo.stream()
-                .map(MemoriaCalculoDTO::juroMes)
-                .reduce(BigDecimal.ZERO, BigDecimal::add)
-                .setScale(2, RoundingMode.HALF_UP);
-
         SimulacaoRequestDTO simulacaoDTO = new SimulacaoRequestDTO(
                 entradaDTO.valorInicial(),
                 entradaDTO.taxaJurosMensal(),
                 entradaDTO.prazoMeses(),
-                valorTotal,
-                valorTotalJuros,
-                memoriaCalculo
+                resultado.valorTotalFinal(),
+                resultado.valorTotalJuros(),
+                resultado.memoriaCalculo()
         );
 
         Simulacao simulacao = SimulacaoRequestMapper.toEntity(simulacaoDTO);
 
         simulacaoRepository.persist(simulacao);
 
-    }
-
-    private List<MemoriaCalculoDTO> calcularMemoria(BigDecimal valorInicial, BigDecimal taxaMensal, int prazo){
-        List<MemoriaCalculoDTO> lista = new ArrayList<>();
-
-        BigDecimal saldoAnterior = valorInicial;
-        BigDecimal saldo = saldoAnterior;
-        BigDecimal taxaDecimal = taxaMensal.movePointLeft(2);
-
-        for (int mes = 1; mes <= prazo; mes++) {
-            saldoAnterior = saldo;
-            BigDecimal juros = saldo.multiply(taxaDecimal).setScale(2, RoundingMode.HALF_UP);
-            BigDecimal saldoFinalMes = saldo.add(juros).setScale(2, RoundingMode.HALF_UP);
-            saldo = saldoFinalMes;
-
-            lista.add(new MemoriaCalculoDTO(
-                    mes,
-                    saldoAnterior,
-                    juros,
-                    saldoFinalMes
-            ));
-        }
-
-        return lista;
     }
 }

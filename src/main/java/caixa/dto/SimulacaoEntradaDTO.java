@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Positive;
 
 import java.math.BigDecimal;
 
-public record EntradaDTO(
+public record SimulacaoEntradaDTO(
         @NotNull(message = "O valor inicial deve ser informado.")
         @Positive(message = "O valor deve ser maior que zero.")
         @Digits(integer = 18, fraction = 2, message = "O valor inicial deve ter no máximo duas casas decimais.")

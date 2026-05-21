@@ -1,6 +1,6 @@
 package caixa.resource;
 
-import caixa.dto.EntradaDTO;
+import caixa.dto.SimulacaoEntradaDTO;
 import caixa.dto.SimulacaoResponseDTO;
 import caixa.service.SimulacaoService;
 import jakarta.validation.Valid;
@@ -21,7 +21,7 @@ public class SimulacaoResource {
 
     @POST
     @Path("simula-financiamento")
-    public Response simulaFinanciamento(@Valid EntradaDTO entradaDTO) {
+    public Response simulaFinanciamento(@Valid SimulacaoEntradaDTO entradaDTO) {
 
         simulacaoService.criaSimulacao(entradaDTO);
         return Response.status(Response.Status.CREATED).build();
