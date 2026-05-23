@@ -1,8 +1,10 @@
 package caixa.unittests;
 
+import caixa.dto.SimulacaoConsultaResponseDTO;
+import caixa.dto.SimulacaoCriadaResponseDTO;
 import caixa.dto.SimulacaoEntradaDTO;
-import caixa.dto.SimulacaoResponseDTO;
 import caixa.exceptions.SimulacaoInvalidaException;
+import caixa.model.MemoriaCalculo;
 import caixa.model.Simulacao;
 import caixa.repository.SimulacaoRepository;
 import caixa.service.SimulacaoService;
@@ -15,8 +17,15 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.math.BigDecimal;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class SimulacaoServiceTest {
@@ -30,18 +39,28 @@ class SimulacaoServiceTest {
         SimulacaoRepository repository = mock(SimulacaoRepository.class);
         SimulacaoService service = criarService(repository);
 
-        service.criaSimulacao(new SimulacaoEntradaDTO(
+        doAnswer(invocation -> {
+            Simulacao simulacao = invocation.getArgument(0);
+            simulacao.setId(1L);
+            return null;
+        }).when(repository).persistAndFlush(any(Simulacao.class));
+
+        SimulacaoCriadaResponseDTO resposta = service.criaSimulacao(new SimulacaoEntradaDTO(
                 new BigDecimal("1000.00"),
                 new BigDecimal("1.00"),
                 3
         ));
 
         ArgumentCaptor<Simulacao> captor = ArgumentCaptor.forClass(Simulacao.class);
-        verify(repository).persist(captor.capture());
+        verify(repository).persistAndFlush(captor.capture());
 
         Simulacao simulacao = captor.getValue();
 
         assertAll(
+                () -> assertEquals(1L, resposta.id()),
+                () -> assertEquals(new BigDecimal("1030.30"), resposta.valorTotalFinal()),
+                () -> assertEquals(new BigDecimal("30.30"), resposta.valorTotalJuros()),
+                () -> assertEquals(3, resposta.memoriaCalculo().size()),
                 () -> assertEquals(new BigDecimal("1000.00"), simulacao.getValorInicial()),
                 () -> assertEquals(new BigDecimal("1.00"), simulacao.getTaxaJurosMensal()),
                 () -> assertEquals(3, simulacao.getPrazoMeses()),
@@ -65,7 +84,7 @@ class SimulacaoServiceTest {
                 1,
                 new BigDecimal("510.00"),
                 new BigDecimal("10.00"),
-                List.of(new caixa.model.MemoriaCalculo(
+                List.of(new MemoriaCalculo(
                         1,
                         new BigDecimal("500.00"),
                         new BigDecimal("10.00"),
@@ -75,7 +94,7 @@ class SimulacaoServiceTest {
 
         when(repository.findById(10L)).thenReturn(simulacao);
 
-        SimulacaoResponseDTO resposta = service.consultaPorId(10L);
+        SimulacaoConsultaResponseDTO resposta = service.consultaPorId(10L);
 
         assertAll(
                 () -> assertEquals(10L, resposta.id()),
@@ -84,7 +103,7 @@ class SimulacaoServiceTest {
                 () -> assertEquals(1, resposta.prazo()),
                 () -> assertEquals(new BigDecimal("510.00"), resposta.valorTotalFinal()),
                 () -> assertEquals(new BigDecimal("10.00"), resposta.valorTotalJuros()),
-                () -> assertEquals(1, resposta.memoriaCalculoDTO().size())
+                () -> assertEquals(1, resposta.memoriaCalculo().size())
         );
     }
 
@@ -97,7 +116,7 @@ class SimulacaoServiceTest {
 
         RuntimeException erro = assertThrows(RuntimeException.class, () -> service.consultaPorId(99L));
 
-        assertEquals("Simulação com ID 99 não encontrada!", erro.getMessage());
+        assertEquals("Simulacao com ID 99 nao encontrada!", erro.getMessage());
     }
 
     @Test
@@ -107,7 +126,7 @@ class SimulacaoServiceTest {
 
         assertThrows(NullPointerException.class, () -> service.criaSimulacao(null));
 
-        verify(repository, never()).persist(any(Simulacao.class));
+        verify(repository, never()).persistAndFlush(any(Simulacao.class));
     }
 
     @Test
@@ -121,6 +140,6 @@ class SimulacaoServiceTest {
                 0
         )));
 
-        verify(repository, never()).persist(any(Simulacao.class));
+        verify(repository, never()).persistAndFlush(any(Simulacao.class));
     }
 }

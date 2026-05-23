@@ -43,7 +43,7 @@ class MemoriaCalculoMapperTest {
 
         assertAll(
                 () -> assertEquals(2, entity.getMes()),
-                () -> assertEquals(new BigDecimal("1010.00"), entity.getSaldoIncial()),
+                () -> assertEquals(new BigDecimal("1010.00"), entity.getSaldoInicial()),
                 () -> assertEquals(new BigDecimal("10.10"), entity.getJuroMes()),
                 () -> assertEquals(new BigDecimal("1020.10"), entity.getSaldoFinal())
         );

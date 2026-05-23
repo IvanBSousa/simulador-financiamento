@@ -17,7 +17,8 @@ public record SimulacaoEntradaDTO(
         @Digits(integer = 18, fraction = 2, message = "A taxa de juros mensal deve ter no máximo duas casas decimais.")
         BigDecimal taxaJurosMensal,
 
+        @NotNull(message = "O prazo deve ser informado.")
         @Positive(message = "O prazo mínimo é 1.")
-        int prazoMeses
+        Integer prazoMeses
 ) {
 }

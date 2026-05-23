@@ -10,13 +10,13 @@ public class MemoriaCalculo {
 
     private int mes;
 
-    @Column(name = "saldo_inicial")
-    private BigDecimal saldoIncial;
+    @Column(name = "saldo_inicial", nullable = false, precision = 19, scale = 2)
+    private BigDecimal saldoInicial;
 
-    @Column(name = "juro_mes")
+    @Column(name = "juro_mes", nullable = false, precision = 19, scale = 2)
     private BigDecimal juroMes;
 
-    @Column(name = "saldo_final")
+    @Column(name = "saldo_final", nullable = false, precision = 19, scale = 2)
     private BigDecimal saldoFinal;
 
     public int getMes() {
@@ -27,12 +27,12 @@ public class MemoriaCalculo {
         this.mes = mes;
     }
 
-    public BigDecimal getSaldoIncial() {
-        return saldoIncial;
+    public BigDecimal getSaldoInicial() {
+        return saldoInicial;
     }
 
-    public void setSaldoIncial(BigDecimal saldoIncial) {
-        this.saldoIncial = saldoIncial;
+    public void setSaldoInicial(BigDecimal saldoInicial) {
+        this.saldoInicial = saldoInicial;
     }
 
     public BigDecimal getJuroMes() {
@@ -51,9 +51,9 @@ public class MemoriaCalculo {
         this.saldoFinal = saldoFinal;
     }
 
-    public MemoriaCalculo(int mes, BigDecimal saldoIncial, BigDecimal juroMes, BigDecimal saldoFinal) {
+    public MemoriaCalculo(int mes, BigDecimal saldoInicial, BigDecimal juroMes, BigDecimal saldoFinal) {
         this.mes = mes;
-        this.saldoIncial = saldoIncial;
+        this.saldoInicial = saldoInicial;
         this.juroMes = juroMes;
         this.saldoFinal = saldoFinal;
     }

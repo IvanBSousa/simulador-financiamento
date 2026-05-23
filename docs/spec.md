@@ -6,8 +6,6 @@ Este documento descreve o contrato esperado da API. Ele deve ser usado como refe
 
 O payload de entrada representa uma simulacao de financiamento com juros compostos mensais.
 
-Campos:
-
 | Campo | Tipo | Obrigatorio | Regra |
 | --- | --- | --- | --- |
 | `valorInicial` | decimal | sim | Deve ser maior que zero e ter no maximo duas casas decimais. |
@@ -21,16 +19,6 @@ Payload valido:
 ```json
 {
   "valorInicial": 1000.00,
-  "taxaJurosMensal": 1.50,
-  "prazoMeses": 12
-}
-```
-
-Payload invalido:
-
-```json
-{
-  "valorInicial": 1000.001,
   "taxaJurosMensal": 1.50,
   "prazoMeses": 12
 }
@@ -57,15 +45,6 @@ Exemplo para `valorInicial = 1000.00`, `taxaJurosMensal = 1.00`, `prazoMeses = 2
 | 1 | 1000.00 | 10.00 | 1010.00 |
 | 2 | 1010.00 | 10.10 | 1020.10 |
 
-Resultado:
-
-```json
-{
-  "valorTotalFinal": 1020.10,
-  "valorTotalJuros": 20.10
-}
-```
-
 ## Endpoints
 
 ### Criar simulacao
@@ -75,18 +54,58 @@ POST /simulacao/simula-financiamento
 Content-Type: application/json
 ```
 
+Payload:
+
+```json
+{
+  "valorInicial": 1000.00,
+  "taxaJurosMensal": 1.00,
+  "prazoMeses": 2
+}
+```
+
 Resposta de sucesso:
 
 ```http
 201 Created
 ```
 
-O endpoint persiste a simulacao calculada. O corpo da resposta de criacao e vazio.
+```json
+{
+  "id": 1,
+  "valorTotalFinal": 1020.10,
+  "valorTotalJuros": 20.10,
+  "memoriaCalculo": [
+    {
+      "mes": 1,
+      "saldoInicial": 1000.00,
+      "juroMes": 10.00,
+      "saldoFinal": 1010.00
+    },
+    {
+      "mes": 2,
+      "saldoInicial": 1010.00,
+      "juroMes": 10.10,
+      "saldoFinal": 1020.10
+    }
+  ]
+}
+```
+
+O corpo da resposta de criacao deve conter somente `id`, `valorTotalFinal`, `valorTotalJuros` e `memoriaCalculo`.
 
 Resposta para payload invalido:
 
 ```http
 400 Bad Request
+```
+
+```json
+{
+  "codigo": "VALIDATION_ERROR",
+  "detalhes": "simulaFinanciamento.entradaDTO.valorInicial: O valor inicial deve ter no maximo duas casas decimais.",
+  "path": "/simulacao/simula-financiamento"
+}
 ```
 
 ### Consultar simulacao
@@ -106,7 +125,7 @@ Resposta de sucesso:
   "prazo": 2,
   "valorTotalFinal": 1020.10,
   "valorTotalJuros": 20.10,
-  "memoriaCalculoDTO": [
+  "memoriaCalculo": [
     {
       "mes": 1,
       "saldoInicial": 1000.00,

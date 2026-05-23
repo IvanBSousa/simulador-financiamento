@@ -1,7 +1,7 @@
 package caixa.unittests;
 
 import caixa.dto.MemoriaCalculoDTO;
-import caixa.dto.ResultadoSimulacaoDTO;
+import caixa.dto.ResultadoCalculoDTO;
 import caixa.exceptions.SimulacaoInvalidaException;
 import caixa.service.SimuladorFinanciamentoCalculator;
 import org.junit.jupiter.api.Test;
@@ -9,7 +9,9 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class SimuladorFinanciamentoCalculatorTest {
 
@@ -17,7 +19,7 @@ class SimuladorFinanciamentoCalculatorTest {
 
     @Test
     void deveCalcularResultadoDaSimulacaoComSucesso() {
-        ResultadoSimulacaoDTO resultado = calculator.calcular(
+        ResultadoCalculoDTO resultado = calculator.calcular(
                 new BigDecimal("1000.00"),
                 new BigDecimal("1.00"),
                 3
@@ -49,7 +51,7 @@ class SimuladorFinanciamentoCalculatorTest {
 
     @Test
     void deveArredondarJurosComHalfUp() {
-        ResultadoSimulacaoDTO resultado = calculator.calcular(
+        ResultadoCalculoDTO resultado = calculator.calcular(
                 new BigDecimal("100.50"),
                 new BigDecimal("1.00"),
                 1
@@ -95,7 +97,7 @@ class SimuladorFinanciamentoCalculatorTest {
 
         assertAll(
                 () -> assertEquals("SIMULACAO_INVALIDA", erro.getCodigo()),
-                () -> assertEquals("O prazo mínimo é 1.", erro.getMessage())
+                () -> assertEquals("O prazo minimo e 1.", erro.getMessage())
         );
     }
 
@@ -109,7 +111,7 @@ class SimuladorFinanciamentoCalculatorTest {
 
         assertAll(
                 () -> assertEquals("SIMULACAO_INVALIDA", erro.getCodigo()),
-                () -> assertEquals("O prazo mínimo é 1.", erro.getMessage())
+                () -> assertEquals("O prazo minimo e 1.", erro.getMessage())
         );
     }
 }

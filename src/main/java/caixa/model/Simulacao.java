@@ -1,7 +1,14 @@
 package caixa.model;
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.Positive;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -13,22 +20,19 @@ public class Simulacao {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "valor_inicial", nullable = false)
-    @Positive()
+    @Column(name = "valor_inicial", nullable = false, precision = 19, scale = 2)
     private BigDecimal valorInicial;
 
-    @Column(name = "taxa_juros_mensal", nullable = false)
-    @Positive()
+    @Column(name = "taxa_juros_mensal", nullable = false, precision = 19, scale = 2)
     private BigDecimal taxaJurosMensal;
 
     @Column(name = "prazo_meses", nullable = false)
-    @Positive()
     private int prazoMeses;
 
-    @Column(name = "valor_total_final")
+    @Column(name = "valor_total_final", nullable = false, precision = 19, scale = 2)
     private BigDecimal valorTotalFinal;
 
-    @Column(name = "valor_total_juros")
+    @Column(name = "valor_total_juros", nullable = false, precision = 19, scale = 2)
     private BigDecimal valorTotalJuros;
 
     @ElementCollection
@@ -36,6 +40,7 @@ public class Simulacao {
             name = "memoria_calculo",
             joinColumns = @JoinColumn(name = "simulacao_id")
     )
+    @OrderColumn(name = "ordem")
     private List<MemoriaCalculo> memoriaCalculo;
 
     public Long getId() {

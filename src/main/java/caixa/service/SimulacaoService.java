@@ -1,16 +1,17 @@
 package caixa.service;
 
-import caixa.dto.ResultadoSimulacaoDTO;
+import caixa.dto.ResultadoCalculoDTO;
+import caixa.dto.SimulacaoConsultaResponseDTO;
+import caixa.dto.SimulacaoCriadaResponseDTO;
 import caixa.dto.SimulacaoEntradaDTO;
-import caixa.dto.SimulacaoRequestDTO;
-import caixa.dto.SimulacaoResponseDTO;
 import caixa.exceptions.NotFoundException;
-import caixa.mapper.SimulacaoRequestMapper;
-import caixa.mapper.SimulacaoResponseMapper;
+import caixa.mapper.SimulacaoMapper;
 import caixa.model.Simulacao;
 import caixa.repository.SimulacaoRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
+
+import java.util.Objects;
 
 @ApplicationScoped
 public class SimulacaoService {
@@ -23,35 +24,28 @@ public class SimulacaoService {
         this.calculator = calculator;
     }
 
-    public SimulacaoResponseDTO consultaPorId(Long id) {
-        var simulacaoResponse = simulacaoRepository.findById(id);
-        if (simulacaoResponse == null) {
-            throw new NotFoundException("Simulação com ID " + id + " não encontrada!");
+    public SimulacaoConsultaResponseDTO consultaPorId(Long id) {
+        Simulacao simulacao = simulacaoRepository.findById(id);
+        if (simulacao == null) {
+            throw new NotFoundException("Simulacao com ID " + id + " nao encontrada!");
         }
-        return SimulacaoResponseMapper.toDTO(simulacaoResponse);
+        return SimulacaoMapper.toConsultaResponseDTO(simulacao);
     }
 
     @Transactional
-    public void criaSimulacao(SimulacaoEntradaDTO entradaDTO) {
+    public SimulacaoCriadaResponseDTO criaSimulacao(SimulacaoEntradaDTO entradaDTO) {
+        Objects.requireNonNull(entradaDTO, "A entrada da simulacao nao pode ser nula.");
 
-        ResultadoSimulacaoDTO resultado = calculator.calcular(
+        ResultadoCalculoDTO resultado = calculator.calcular(
                 entradaDTO.valorInicial(),
                 entradaDTO.taxaJurosMensal(),
                 entradaDTO.prazoMeses()
         );
 
-        SimulacaoRequestDTO simulacaoDTO = new SimulacaoRequestDTO(
-                entradaDTO.valorInicial(),
-                entradaDTO.taxaJurosMensal(),
-                entradaDTO.prazoMeses(),
-                resultado.valorTotalFinal(),
-                resultado.valorTotalJuros(),
-                resultado.memoriaCalculo()
-        );
+        Simulacao simulacao = SimulacaoMapper.toEntity(entradaDTO, resultado);
 
-        Simulacao simulacao = SimulacaoRequestMapper.toEntity(simulacaoDTO);
+        simulacaoRepository.persistAndFlush(simulacao);
 
-        simulacaoRepository.persist(simulacao);
-
+        return SimulacaoMapper.toCriadaResponseDTO(simulacao);
     }
 }

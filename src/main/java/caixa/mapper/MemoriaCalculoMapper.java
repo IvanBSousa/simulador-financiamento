@@ -8,7 +8,7 @@ public class MemoriaCalculoMapper {
     public static MemoriaCalculoDTO toDTO(MemoriaCalculo memoriaCalculo) {
         return new MemoriaCalculoDTO(
                 memoriaCalculo.getMes(),
-                memoriaCalculo.getSaldoIncial(),
+                memoriaCalculo.getSaldoInicial(),
                 memoriaCalculo.getJuroMes(),
                 memoriaCalculo.getSaldoFinal()
         );
@@ -18,7 +18,7 @@ public class MemoriaCalculoMapper {
 
         MemoriaCalculo memoriaCalculo = new MemoriaCalculo();
         memoriaCalculo.setMes(dto.mes());
-        memoriaCalculo.setSaldoIncial(dto.saldoInicial());
+        memoriaCalculo.setSaldoInicial(dto.saldoInicial());
         memoriaCalculo.setJuroMes(dto.juroMes());
         memoriaCalculo.setSaldoFinal(dto.saldoFinal());
 

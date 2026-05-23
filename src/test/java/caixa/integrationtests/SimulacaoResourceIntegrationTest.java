@@ -10,7 +10,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
-import static org.hamcrest.Matchers.*;
+import static org.hamcrest.Matchers.comparesEqualTo;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasKey;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @QuarkusTest
@@ -40,7 +46,22 @@ class SimulacaoResourceIntegrationTest {
                 .post("/simulacao/simula-financiamento")
                 .then()
                 .statusCode(201)
-                .body(is(emptyOrNullString()));
+                .contentType(ContentType.JSON)
+                .body("id", notNullValue())
+                .body("valorTotalFinal", comparesEqualTo(1030.23f))
+                .body("valorTotalJuros", comparesEqualTo(30.23f))
+                .body("memoriaCalculo", hasSize(2))
+                .body("memoriaCalculo[0].mes", equalTo(1))
+                .body("memoriaCalculo[0].saldoInicial", comparesEqualTo(1000.00f))
+                .body("memoriaCalculo[0].juroMes", comparesEqualTo(15.00f))
+                .body("memoriaCalculo[0].saldoFinal", comparesEqualTo(1015.00f))
+                .body("memoriaCalculo[1].mes", equalTo(2))
+                .body("memoriaCalculo[1].saldoInicial", comparesEqualTo(1015.00f))
+                .body("memoriaCalculo[1].juroMes", comparesEqualTo(15.23f))
+                .body("memoriaCalculo[1].saldoFinal", comparesEqualTo(1030.23f))
+                .body("$", not(hasKey("valorInicial")))
+                .body("$", not(hasKey("taxaJuros")))
+                .body("$", not(hasKey("prazo")));
 
         assertEquals(1, simulacaoRepository.count());
     }
@@ -76,15 +97,15 @@ class SimulacaoResourceIntegrationTest {
                 .body("prazo", equalTo(2))
                 .body("valorTotalFinal", comparesEqualTo(1020.10f))
                 .body("valorTotalJuros", comparesEqualTo(20.10f))
-                .body("memoriaCalculoDTO", hasSize(2))
-                .body("memoriaCalculoDTO[0].mes", equalTo(1))
-                .body("memoriaCalculoDTO[0].saldoInicial", comparesEqualTo(1000.00f))
-                .body("memoriaCalculoDTO[0].juroMes", comparesEqualTo(10.00f))
-                .body("memoriaCalculoDTO[0].saldoFinal", comparesEqualTo(1010.00f))
-                .body("memoriaCalculoDTO[1].mes", equalTo(2))
-                .body("memoriaCalculoDTO[1].saldoInicial", comparesEqualTo(1010.00f))
-                .body("memoriaCalculoDTO[1].juroMes", comparesEqualTo(10.10f))
-                .body("memoriaCalculoDTO[1].saldoFinal", comparesEqualTo(1020.10f));
+                .body("memoriaCalculo", hasSize(2))
+                .body("memoriaCalculo[0].mes", equalTo(1))
+                .body("memoriaCalculo[0].saldoInicial", comparesEqualTo(1000.00f))
+                .body("memoriaCalculo[0].juroMes", comparesEqualTo(10.00f))
+                .body("memoriaCalculo[0].saldoFinal", comparesEqualTo(1010.00f))
+                .body("memoriaCalculo[1].mes", equalTo(2))
+                .body("memoriaCalculo[1].saldoInicial", comparesEqualTo(1010.00f))
+                .body("memoriaCalculo[1].juroMes", comparesEqualTo(10.10f))
+                .body("memoriaCalculo[1].saldoFinal", comparesEqualTo(1020.10f));
     }
 
     @Test
@@ -117,7 +138,7 @@ class SimulacaoResourceIntegrationTest {
                 .statusCode(404)
                 .contentType(ContentType.JSON)
                 .body("codigo", equalTo("NOT_FOUND"))
-                .body("detalhes", containsString("Simulação com ID 999 não encontrada"))
+                .body("detalhes", containsString("Simulacao com ID 999 nao encontrada"))
                 .body("path", equalTo("/simulacao/simulacao-consulta/999"));
     }
 
