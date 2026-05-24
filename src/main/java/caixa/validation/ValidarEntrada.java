@@ -3,6 +3,7 @@ package caixa.validation;
 import caixa.dto.SimulacaoEntradaDTO;
 import caixa.exceptions.SimulacaoInvalidaException;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.validation.Payload;
 
 import java.math.BigDecimal;
 
@@ -10,7 +11,7 @@ import java.math.BigDecimal;
 public class ValidarEntrada {
 
     public void validarEntrada(SimulacaoEntradaDTO entrada) {
-        if (entrada.valorInicial().equals("")) {
+        if (entrada.valorInicial() == null) {
             throw new SimulacaoInvalidaException("O valor inicial deve ser informado.");
         }
         if (entrada.taxaJurosMensal() == null) {

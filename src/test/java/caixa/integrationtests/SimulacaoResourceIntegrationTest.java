@@ -137,7 +137,8 @@ class SimulacaoResourceIntegrationTest {
                 .then()
                 .statusCode(404)
                 .contentType(ContentType.JSON)
-                .body("codigo", equalTo("NOT_FOUND"))
+                .body("status", equalTo(404))
+                .body("erro", equalTo("NOT_FOUND"))
                 .body("detalhes", containsString("Simulacao com ID 999 nao encontrada"))
                 .body("path", equalTo("/simulacao/simulacao-consulta/999"));
     }

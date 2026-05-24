@@ -2,9 +2,7 @@ package caixa.unittests;
 
 import caixa.dto.ErroResponseDTO;
 import caixa.exceptions.BusinessException;
-import caixa.exceptions.BusinessExceptionMapper;
 import caixa.exceptions.GlobalExceptionMapper;
-import caixa.exceptions.HttpExceptionMapper;
 import io.vertx.core.http.HttpServerRequest;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
@@ -27,7 +25,7 @@ class ExceptionMapperTest {
         when(request.path()).thenReturn(path);
         setField(mapper, "request", request);
 
-        if (hasField(mapper, "headers")) {
+        if (hasField(mapper)) {
             HttpHeaders headers = mock(HttpHeaders.class);
             when(headers.getHeaderString(HttpHeaders.ACCEPT)).thenReturn(accept);
             setField(mapper, "headers", headers);
@@ -36,9 +34,9 @@ class ExceptionMapperTest {
         return mapper;
     }
 
-    private boolean hasField(Object target, String fieldName) {
+    private boolean hasField(Object target) {
         try {
-            target.getClass().getDeclaredField(fieldName);
+            target.getClass().getDeclaredField("headers");
             return true;
         } catch (NoSuchFieldException exception) {
             return false;
@@ -56,7 +54,7 @@ class ExceptionMapperTest {
 
         assertAll(
                 () -> assertEquals(status, response.getStatus()),
-                () -> assertEquals(codigo, erro.codigo()),
+                () -> assertEquals(codigo, erro.erro()),
                 () -> assertEquals(detalhes, erro.detalhes()),
                 () -> assertEquals(path, erro.path())
         );
@@ -64,21 +62,21 @@ class ExceptionMapperTest {
 
     @Test
     void deveMapearBusinessExceptionComoBadRequest() throws Exception {
-        BusinessExceptionMapper mapper = configurarMapper(
-                new BusinessExceptionMapper(),
+        GlobalExceptionMapper mapper = configurarMapper(
+                new GlobalExceptionMapper(),
                 "/simulacao",
                 "application/json"
         );
 
-        Response response = mapper.toResponse(new BusinessException("REGRA_INVALIDA", "Regra invalida"));
+        Response response = mapper.toResponse(new BusinessException("BAD_REQUEST", "Regra invalida"));
 
-        assertErro(response, 400, "REGRA_INVALIDA", "Regra invalida", "/simulacao");
+        assertErro(response, 400, "BAD_REQUEST", "Regra invalida", "/simulacao");
     }
 
     @Test
     void deveMapearNotFoundExceptionComoNotFound() throws Exception {
-        BusinessExceptionMapper mapper = configurarMapper(
-                new BusinessExceptionMapper(),
+        GlobalExceptionMapper mapper = configurarMapper(
+                new GlobalExceptionMapper(),
                 "/simulacao/99",
                 "application/json"
         );
@@ -90,8 +88,8 @@ class ExceptionMapperTest {
 
     @Test
     void deveMapearWebApplicationExceptionComStatusConhecido() throws Exception {
-        HttpExceptionMapper mapper = configurarMapper(
-                new HttpExceptionMapper(),
+        GlobalExceptionMapper mapper = configurarMapper(
+                new GlobalExceptionMapper(),
                 "/simulacao",
                 "application/json"
         );
@@ -103,8 +101,8 @@ class ExceptionMapperTest {
 
     @Test
     void deveMapearWebApplicationExceptionComStatusDesconhecido() throws Exception {
-        HttpExceptionMapper mapper = configurarMapper(
-                new HttpExceptionMapper(),
+        GlobalExceptionMapper mapper = configurarMapper(
+                new GlobalExceptionMapper(),
                 "/simulacao",
                 "application/json"
         );
@@ -120,8 +118,8 @@ class ExceptionMapperTest {
 
     @Test
     void devePreservarRespostaHtmlPadraoParaNotFound() throws Exception {
-        HttpExceptionMapper mapper = configurarMapper(
-                new HttpExceptionMapper(),
+        GlobalExceptionMapper mapper = configurarMapper(
+                new GlobalExceptionMapper(),
                 "/q/dev",
                 "text/html"
         );
@@ -135,28 +133,28 @@ class ExceptionMapperTest {
         );
     }
 
-//    @Test
-//    void deveMapearErroInterno() throws Exception {
-//        GlobalExceptionMapper mapper = configurarMapper(
-//                new GlobalExceptionMapper(),
-//                "/simulacao",
-//                "application/json"
-//        );
-//
-//        Response response = mapper.toResponse(new RuntimeException("Falha inesperada"));
-//
-//        assertErro(
-//                response,
-//                500,
-//                "INTERNAL_SERVER_ERROR",
-//                "Ocorreu um erro interno no servidor.",
-//                "/simulacao"
-//        );
-//    }
+    @Test
+    void deveMapearErroInterno() throws Exception {
+        GlobalExceptionMapper mapper = configurarMapper(
+                new GlobalExceptionMapper(),
+                "/simulacao",
+                "application/json"
+        );
+
+        Response response = mapper.toResponse(new RuntimeException("Falha inesperada"));
+
+        assertErro(
+                response,
+                500,
+                "INTERNAL_SERVER_ERROR",
+                "Ocorreu um erro interno no servidor.",
+                "/simulacao"
+        );
+    }
 
     @Test
     void deveUsarPathPadraoQuandoRequestNaoEstiverDisponivel() {
-        BusinessExceptionMapper mapper = new BusinessExceptionMapper();
+        GlobalExceptionMapper mapper = new GlobalExceptionMapper();
 
         Response response = mapper.toResponse(new BusinessException("ERRO", "Mensagem"));
 
