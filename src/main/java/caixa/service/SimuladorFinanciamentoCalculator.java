@@ -9,14 +9,11 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 @ApplicationScoped
 public class SimuladorFinanciamentoCalculator {
 
     public ResultadoCalculoDTO calcular(BigDecimal valorInicial, BigDecimal valorJurosMensal, int prazoMeses) {
-//        Objects.requireNonNull(valorInicial, "O valor inicial nao pode ser nulo.");
-//        Objects.requireNonNull(valorJurosMensal, "A taxa mensal nao pode ser nula.");
 
         if (prazoMeses <= 0) {
             throw new SimulacaoInvalidaException("O prazo minimo e 1.");

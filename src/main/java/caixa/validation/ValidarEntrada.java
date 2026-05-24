@@ -3,7 +3,6 @@ package caixa.validation;
 import caixa.dto.SimulacaoEntradaDTO;
 import caixa.exceptions.SimulacaoInvalidaException;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.validation.Payload;
 
 import java.math.BigDecimal;
 

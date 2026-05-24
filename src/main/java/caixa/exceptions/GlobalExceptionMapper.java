@@ -33,12 +33,12 @@ public class GlobalExceptionMapper implements ExceptionMapper<Throwable> {
             );
         }
 
-        if (exception instanceof WebApplicationException webApplicationException) {
-            if (shouldPreserveDefaultHtmlResponse(webApplicationException)) {
-                return webApplicationException.getResponse();
-            }
-            return handleWebApplicationException(webApplicationException);
-        }
+//        if (exception instanceof WebApplicationException webApplicationException) {
+//            if (shouldPreserveDefaultHtmlResponse(webApplicationException)) {
+//                return webApplicationException.getResponse();
+//            }
+//            return handleWebApplicationException(webApplicationException);
+//        }
 
         return buildResponse(
                 Response.Status.INTERNAL_SERVER_ERROR,
@@ -47,33 +47,33 @@ public class GlobalExceptionMapper implements ExceptionMapper<Throwable> {
         );
     }
 
-    private boolean shouldPreserveDefaultHtmlResponse(WebApplicationException exception) {
-        Response response = exception.getResponse();
-        int status = response != null ? response.getStatus() : 500;
-        String accept = headers != null ? headers.getHeaderString(HttpHeaders.ACCEPT) : null;
+//    private boolean shouldPreserveDefaultHtmlResponse(WebApplicationException exception) {
+//        Response response = exception.getResponse();
+//        int status = response != null ? response.getStatus() : 500;
+//        String accept = headers != null ? headers.getHeaderString(HttpHeaders.ACCEPT) : null;
+//
+//        return status == 404 && accept != null && accept.contains("text/html");
+//    }
 
-        return status == 404 && accept != null && accept.contains("text/html");
-    }
-
-    private Response handleWebApplicationException(WebApplicationException exception) {
-        Response response = exception.getResponse();
-        int statusCode = response != null ? response.getStatus() : 500;
-        Response.Status status = Response.Status.fromStatusCode(statusCode);
-
-        String codigo = switch (statusCode) {
-            case 400 -> "BAD_REQUEST";
-            case 404 -> "NOT_FOUND";
-            case 415 -> "UNSUPPORTED_MEDIA_TYPE";
-            default -> "HTTP_" + statusCode;
-        };
-
-        String mensagem = exception.getMessage();
-        if (mensagem == null || mensagem.isBlank()) {
-            mensagem = status != null ? status.getReasonPhrase() : "Erro HTTP";
-        }
-
-        return buildResponse(statusCode, codigo, mensagem);
-    }
+//    private Response handleWebApplicationException(WebApplicationException exception) {
+//        Response response = exception.getResponse();
+//        int statusCode = response != null ? response.getStatus() : 500;
+//        Response.Status status = Response.Status.fromStatusCode(statusCode);
+//
+//        String codigo = switch (statusCode) {
+//            case 400 -> "SIMULACAO_INVALIDA";
+//            case 404 -> "NOT_FOUND";
+//            case 415 -> "UNSUPPORTED_MEDIA_TYPE";
+//            default -> "HTTP_" + statusCode;
+//        };
+//
+//        String mensagem = exception.getMessage();
+//        if (mensagem == null || mensagem.isBlank()) {
+//            mensagem = status != null ? status.getReasonPhrase() : "Erro HTTP";
+//        }
+//
+//        return buildResponse(statusCode, codigo, mensagem);
+//    }
 
     private Response buildResponse(Response.Status status, String codigo, String detalhes) {
         return Response.status(status)

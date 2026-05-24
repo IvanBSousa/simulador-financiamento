@@ -4,7 +4,6 @@ import caixa.dto.SimulacaoConsultaResponseDTO;
 import caixa.dto.SimulacaoCriadaResponseDTO;
 import caixa.dto.SimulacaoEntradaDTO;
 import caixa.service.SimulacaoService;
-import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
@@ -14,7 +13,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
-@Path("/simulacao")
+@Path("/")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class SimulacaoResource {
@@ -26,15 +25,15 @@ public class SimulacaoResource {
     }
 
     @POST
-    @Path("simula-financiamento")
-    public Response simulaFinanciamento(@Valid SimulacaoEntradaDTO entradaDTO) {
+    @Path("simulacoes")
+    public Response simulaFinanciamento(SimulacaoEntradaDTO entradaDTO) {
         SimulacaoCriadaResponseDTO simulacao = simulacaoService.criaSimulacao(entradaDTO);
 
         return Response.status(Response.Status.CREATED).entity(simulacao).build();
     }
 
     @GET
-    @Path("simulacao-consulta/{id}")
+    @Path("simulacoes/{id}")
     public Response consultaSimulacaoPorId(@PathParam("id") Long id) {
         SimulacaoConsultaResponseDTO simulacao = simulacaoService.consultaPorId(id);
 

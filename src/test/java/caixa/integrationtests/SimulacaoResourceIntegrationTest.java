@@ -43,7 +43,7 @@ class SimulacaoResourceIntegrationTest {
                         }
                         """)
                 .when()
-                .post("/simulacao/simula-financiamento")
+                .post("/simulacoes")
                 .then()
                 .statusCode(201)
                 .contentType(ContentType.JSON)
@@ -78,7 +78,7 @@ class SimulacaoResourceIntegrationTest {
                         }
                         """)
                 .when()
-                .post("/simulacao/simula-financiamento")
+                .post("/simulacoes")
                 .then()
                 .statusCode(201);
 
@@ -87,7 +87,7 @@ class SimulacaoResourceIntegrationTest {
         given()
                 .accept(ContentType.JSON)
                 .when()
-                .get("/simulacao/simulacao-consulta/{id}", id)
+                .get("/simulacoes/{id}", id)
                 .then()
                 .statusCode(200)
                 .contentType(ContentType.JSON)
@@ -120,7 +120,7 @@ class SimulacaoResourceIntegrationTest {
                         }
                         """)
                 .when()
-                .post("/simulacao/simula-financiamento")
+                .post("/simulacoes")
                 .then()
                 .statusCode(400)
                 .body(containsString("duas casas decimais"));
@@ -133,14 +133,14 @@ class SimulacaoResourceIntegrationTest {
         given()
                 .accept(ContentType.JSON)
                 .when()
-                .get("/simulacao/simulacao-consulta/{id}", 999)
+                .get("/simulacoes/{id}", 999)
                 .then()
                 .statusCode(404)
                 .contentType(ContentType.JSON)
                 .body("status", equalTo(404))
                 .body("erro", equalTo("NOT_FOUND"))
                 .body("detalhes", containsString("Simulacao com ID 999 nao encontrada"))
-                .body("path", equalTo("/simulacao/simulacao-consulta/999"));
+                .body("path", equalTo("/simulacoes/999"));
     }
 
     @Transactional
