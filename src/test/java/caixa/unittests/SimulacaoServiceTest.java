@@ -9,6 +9,8 @@ import caixa.model.Simulacao;
 import caixa.repository.SimulacaoRepository;
 import caixa.service.SimulacaoService;
 import caixa.service.SimuladorFinanciamentoCalculator;
+//import caixa.validation.ValidarEntrada;
+import caixa.validation.ValidarEntrada;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -31,7 +33,7 @@ import static org.mockito.Mockito.when;
 class SimulacaoServiceTest {
 
     private SimulacaoService criarService(SimulacaoRepository repository) {
-        return new SimulacaoService(repository, new SimuladorFinanciamentoCalculator());
+        return new SimulacaoService(repository, new SimuladorFinanciamentoCalculator(), new ValidarEntrada());
     }
 
     @Test

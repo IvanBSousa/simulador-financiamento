@@ -17,13 +17,13 @@ final class ExceptionMapperSupport {
 
     static Response response(Response.Status status, String codigo, String detalhes, HttpServerRequest request) {
         return Response.status(status)
-                .entity(new ErroResponseDTO(codigo, detalhes, path(request)))
+                .entity(new ErroResponseDTO(status.getStatusCode(), codigo, detalhes, path(request)))
                 .build();
     }
 
     static Response response(int status, String codigo, String detalhes, HttpServerRequest request) {
         return Response.status(status)
-                .entity(new ErroResponseDTO(codigo, detalhes, path(request)))
+                .entity(new ErroResponseDTO(status, codigo, detalhes, path(request)))
                 .build();
     }
 

@@ -5,12 +5,15 @@ import caixa.dto.SimulacaoConsultaResponseDTO;
 import caixa.dto.SimulacaoCriadaResponseDTO;
 import caixa.dto.SimulacaoEntradaDTO;
 import caixa.exceptions.NotFoundException;
+import caixa.exceptions.SimulacaoInvalidaException;
 import caixa.mapper.SimulacaoMapper;
 import caixa.model.Simulacao;
 import caixa.repository.SimulacaoRepository;
+import caixa.validation.ValidarEntrada;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 
+import java.math.BigDecimal;
 import java.util.Objects;
 
 @ApplicationScoped
@@ -18,10 +21,12 @@ public class SimulacaoService {
 
     private final SimulacaoRepository simulacaoRepository;
     private final SimuladorFinanciamentoCalculator calculator;
+    private final ValidarEntrada validacao;
 
-    public SimulacaoService(SimulacaoRepository simulacaoRepository, SimuladorFinanciamentoCalculator calculator) {
+    public SimulacaoService(SimulacaoRepository simulacaoRepository, SimuladorFinanciamentoCalculator calculator, ValidarEntrada validacao) {
         this.simulacaoRepository = simulacaoRepository;
         this.calculator = calculator;
+        this.validacao = validacao;
     }
 
     public SimulacaoConsultaResponseDTO consultaPorId(Long id) {
@@ -34,12 +39,14 @@ public class SimulacaoService {
 
     @Transactional
     public SimulacaoCriadaResponseDTO criaSimulacao(SimulacaoEntradaDTO entradaDTO) {
-        Objects.requireNonNull(entradaDTO, "A entrada da simulacao nao pode ser nula.");
+        //Objects.requireNonNull(entradaDTO, "A entrada da simulacao nao pode ser nula.");
+
+        validacao.validarEntrada(entradaDTO);
 
         ResultadoCalculoDTO resultado = calculator.calcular(
-                entradaDTO.valorInicial(),
-                entradaDTO.taxaJurosMensal(),
-                entradaDTO.prazoMeses()
+            entradaDTO.valorInicial(),
+            entradaDTO.taxaJurosMensal(),
+            entradaDTO.prazoMeses()
         );
 
         Simulacao simulacao = SimulacaoMapper.toEntity(entradaDTO, resultado);
@@ -48,4 +55,6 @@ public class SimulacaoService {
 
         return SimulacaoMapper.toCriadaResponseDTO(simulacao);
     }
+
+
 }

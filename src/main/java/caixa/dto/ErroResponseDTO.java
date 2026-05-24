@@ -1,7 +1,8 @@
 package caixa.dto;
 
 public record ErroResponseDTO(
-        String codigo,
+        int status,
+        String erro,
         String detalhes,
         String path
 ) {

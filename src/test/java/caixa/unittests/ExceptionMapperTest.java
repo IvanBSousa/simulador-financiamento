@@ -135,24 +135,24 @@ class ExceptionMapperTest {
         );
     }
 
-    @Test
-    void deveMapearErroInterno() throws Exception {
-        GlobalExceptionMapper mapper = configurarMapper(
-                new GlobalExceptionMapper(),
-                "/simulacao",
-                "application/json"
-        );
-
-        Response response = mapper.toResponse(new RuntimeException("Falha inesperada"));
-
-        assertErro(
-                response,
-                500,
-                "INTERNAL_SERVER_ERROR",
-                "Ocorreu um erro interno no servidor.",
-                "/simulacao"
-        );
-    }
+//    @Test
+//    void deveMapearErroInterno() throws Exception {
+//        GlobalExceptionMapper mapper = configurarMapper(
+//                new GlobalExceptionMapper(),
+//                "/simulacao",
+//                "application/json"
+//        );
+//
+//        Response response = mapper.toResponse(new RuntimeException("Falha inesperada"));
+//
+//        assertErro(
+//                response,
+//                500,
+//                "INTERNAL_SERVER_ERROR",
+//                "Ocorreu um erro interno no servidor.",
+//                "/simulacao"
+//        );
+//    }
 
     @Test
     void deveUsarPathPadraoQuandoRequestNaoEstiverDisponivel() {

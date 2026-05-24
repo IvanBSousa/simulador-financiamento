@@ -2,15 +2,15 @@ package caixa.exceptions;
 
 public class BusinessException extends RuntimeException {
 
-    private final String codigo;
+    private final String erro;
 
-    public BusinessException(String codigo, String message) {
+    public BusinessException(String erro, String message) {
         super(message);
-        this.codigo = codigo;
+        this.erro = erro;
     }
 
     public String getCodigo() {
-        return codigo;
+        return erro;
     }
 }
 

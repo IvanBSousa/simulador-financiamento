@@ -9,6 +9,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -21,12 +24,20 @@ public class Simulacao {
     private Long id;
 
     @Column(name = "valor_inicial", nullable = false, precision = 19, scale = 2)
+//    @NotNull(message = "O valor inicial deve ser informado.")
+//    @Positive(message = "O valor deve ser maior que zero.")
+//    @Digits(integer = 18, fraction = 2, message = "O valor inicial deve ter no máximo duas casas decimais.")
     private BigDecimal valorInicial;
 
     @Column(name = "taxa_juros_mensal", nullable = false, precision = 19, scale = 2)
+//    @NotNull(message = "A taxa de juros mensal deve ser informada.")
+//    @Positive(message = "A taxa de juros mensal deve ser maior que zero.")
+//    @Digits(integer = 18, fraction = 2, message = "A taxa de juros mensal deve ter no máximo duas casas decimais.")
     private BigDecimal taxaJurosMensal;
 
     @Column(name = "prazo_meses", nullable = false)
+//    @NotNull(message = "O prazo deve ser informado.")
+//    @Positive(message = "O prazo mínimo é 1.")
     private int prazoMeses;
 
     @Column(name = "valor_total_final", nullable = false, precision = 19, scale = 2)

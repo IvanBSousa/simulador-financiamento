@@ -14,15 +14,15 @@ import java.util.Objects;
 @ApplicationScoped
 public class SimuladorFinanciamentoCalculator {
 
-    public ResultadoCalculoDTO calcular(BigDecimal valorInicial, BigDecimal taxaMensal, int prazoMeses) {
-        Objects.requireNonNull(valorInicial, "O valor inicial nao pode ser nulo.");
-        Objects.requireNonNull(taxaMensal, "A taxa mensal nao pode ser nula.");
+    public ResultadoCalculoDTO calcular(BigDecimal valorInicial, BigDecimal valorJurosMensal, int prazoMeses) {
+//        Objects.requireNonNull(valorInicial, "O valor inicial nao pode ser nulo.");
+//        Objects.requireNonNull(valorJurosMensal, "A taxa mensal nao pode ser nula.");
 
         if (prazoMeses <= 0) {
             throw new SimulacaoInvalidaException("O prazo minimo e 1.");
         }
 
-        List<MemoriaCalculoDTO> memoriaCalculo = calcularMemoria(valorInicial, taxaMensal, prazoMeses);
+        List<MemoriaCalculoDTO> memoriaCalculo = calcularMemoria(valorInicial, valorJurosMensal, prazoMeses);
         BigDecimal valorTotalFinal = memoriaCalculo.getLast().saldoFinal();
         BigDecimal valorTotalJuros = memoriaCalculo.stream()
                 .map(MemoriaCalculoDTO::juroMes)
