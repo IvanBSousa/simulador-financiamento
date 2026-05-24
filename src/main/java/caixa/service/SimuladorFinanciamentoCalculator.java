@@ -39,15 +39,15 @@ public class SimuladorFinanciamentoCalculator {
 
         for (int mes = 1; mes <= prazoMeses; mes++) {
             BigDecimal saldoInicial = saldo;
-            BigDecimal juros = monetario(saldo.multiply(taxaDecimal));
-            BigDecimal saldoFinal = monetario(saldo.add(juros));
+            BigDecimal juros = saldo.multiply(taxaDecimal);
+            BigDecimal saldoFinal = saldo.add(juros);
             saldo = saldoFinal;
 
             memoriaCalculo.add(new MemoriaCalculoDTO(
                     mes,
                     monetario(saldoInicial),
-                    juros,
-                    saldoFinal
+                    monetario(juros),
+                    monetario(saldoFinal)
             ));
         }
 
