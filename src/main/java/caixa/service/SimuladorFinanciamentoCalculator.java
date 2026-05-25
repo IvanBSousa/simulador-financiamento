@@ -2,7 +2,6 @@ package caixa.service;
 
 import caixa.dto.MemoriaCalculoDTO;
 import caixa.dto.ResultadoCalculoDTO;
-import caixa.exceptions.SimulacaoInvalidaException;
 import jakarta.enterprise.context.ApplicationScoped;
 
 import java.math.BigDecimal;

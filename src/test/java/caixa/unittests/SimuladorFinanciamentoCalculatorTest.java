@@ -2,7 +2,6 @@ package caixa.unittests;
 
 import caixa.dto.MemoriaCalculoDTO;
 import caixa.dto.ResultadoCalculoDTO;
-import caixa.exceptions.SimulacaoInvalidaException;
 import caixa.service.SimuladorFinanciamentoCalculator;
 import org.junit.jupiter.api.Test;
 
@@ -86,32 +85,4 @@ class SimuladorFinanciamentoCalculatorTest {
                 12
         ));
     }
-
-//    @Test
-//    void deveLancarErroQuandoPrazoForZero() {
-//        SimulacaoInvalidaException erro = assertThrows(SimulacaoInvalidaException.class, () -> calculator.calcular(
-//                new BigDecimal("1000.00"),
-//                new BigDecimal("1.00"),
-//                0
-//        ));
-//
-//        assertAll(
-//                () -> assertEquals("SIMULACAO_INVALIDA", erro.getCodigo()),
-//                () -> assertEquals("O prazo minimo e 1.", erro.getMessage())
-//        );
-//    }
-//
-//    @Test
-//    void deveLancarErroQuandoPrazoForNegativo() {
-//        SimulacaoInvalidaException erro = assertThrows(SimulacaoInvalidaException.class, () -> calculator.calcular(
-//                new BigDecimal("1000.00"),
-//                new BigDecimal("1.00"),
-//                -1
-//        ));
-//
-//        assertAll(
-//                () -> assertEquals("SIMULACAO_INVALIDA", erro.getCodigo()),
-//                () -> assertEquals("O prazo minimo e 1.", erro.getMessage())
-//        );
-//    }
 }

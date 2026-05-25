@@ -30,8 +30,14 @@ class SimulacaoMapperTest {
                 new BigDecimal("1020.10"),
                 new BigDecimal("20.10"),
                 List.of(
-                        new MemoriaCalculoDTO(1, new BigDecimal("1000.00"), new BigDecimal("10.00"), new BigDecimal("1010.00")),
-                        new MemoriaCalculoDTO(2, new BigDecimal("1010.00"), new BigDecimal("10.10"), new BigDecimal("1020.10"))
+                        new MemoriaCalculoDTO(1,
+                                new BigDecimal("1000.00"),
+                                new BigDecimal("10.00"),
+                                new BigDecimal("1010.00")),
+                        new MemoriaCalculoDTO(2,
+                                new BigDecimal("1010.00"),
+                                new BigDecimal("10.10"),
+                                new BigDecimal("1020.10"))
                 )
         );
 
@@ -88,8 +94,14 @@ class SimulacaoMapperTest {
                 new BigDecimal("1020.10"),
                 new BigDecimal("20.10"),
                 List.of(
-                        new MemoriaCalculo(1, new BigDecimal("1000.00"), new BigDecimal("10.00"), new BigDecimal("1010.00")),
-                        new MemoriaCalculo(2, new BigDecimal("1010.00"), new BigDecimal("10.10"), new BigDecimal("1020.10"))
+                        new MemoriaCalculo(1,
+                                new BigDecimal("1000.00"),
+                                new BigDecimal("10.00"),
+                                new BigDecimal("1010.00")),
+                        new MemoriaCalculo(2,
+                                new BigDecimal("1010.00"),
+                                new BigDecimal("10.10"),
+                                new BigDecimal("1020.10"))
                 )
         );
     }

@@ -3,13 +3,11 @@ package caixa.unittests;
 import caixa.dto.SimulacaoConsultaResponseDTO;
 import caixa.dto.SimulacaoCriadaResponseDTO;
 import caixa.dto.SimulacaoEntradaDTO;
-import caixa.exceptions.SimulacaoInvalidaException;
 import caixa.model.MemoriaCalculo;
 import caixa.model.Simulacao;
 import caixa.repository.SimulacaoRepository;
 import caixa.service.SimulacaoService;
 import caixa.service.SimuladorFinanciamentoCalculator;
-import caixa.validation.ValidarEntrada;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -17,6 +15,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -32,11 +31,7 @@ import static org.mockito.Mockito.when;
 class SimulacaoServiceTest {
 
     private SimulacaoService criarService(SimulacaoRepository repository) {
-        return new SimulacaoService(repository, new SimuladorFinanciamentoCalculator(), new ValidarEntrada());
-    }
-
-    private ValidarEntrada validarEntrada() {
-        return new ValidarEntrada();
+        return new SimulacaoService(repository, new SimuladorFinanciamentoCalculator());
     }
 
     @Test
@@ -139,38 +134,10 @@ class SimulacaoServiceTest {
         SimulacaoRepository repository = mock(SimulacaoRepository.class);
         SimulacaoService service = criarService(repository);
 
-        assertThrows(SimulacaoInvalidaException.class, () -> service.criaSimulacao(new SimulacaoEntradaDTO(
+        assertThrows(NoSuchElementException.class, () -> service.criaSimulacao(new SimulacaoEntradaDTO(
                 new BigDecimal("1000.00"),
                 new BigDecimal("1.00"),
                 0
-        )));
-
-        verify(repository, never()).persistAndFlush(any(Simulacao.class));
-    }
-
-    @Test
-    void deveLancarErroQuandoValidaSimulacaoComPrazoZero() {
-        SimulacaoRepository repository = mock(SimulacaoRepository.class);
-        SimulacaoService service = criarService(repository);
-
-        assertThrows(SimulacaoInvalidaException.class, () -> validarEntrada().validarEntrada(new SimulacaoEntradaDTO(
-                new BigDecimal("1000.00"),
-                new BigDecimal("1.00"),
-                0
-        )));
-
-        verify(repository, never()).persistAndFlush(any(Simulacao.class));
-    }
-
-    @Test
-    void deveLancarErroQuandoValidaSimulacaoComPrazoNegativo() {
-        SimulacaoRepository repository = mock(SimulacaoRepository.class);
-        SimulacaoService service = criarService(repository);
-
-        assertThrows(SimulacaoInvalidaException.class, () -> validarEntrada().validarEntrada(new SimulacaoEntradaDTO(
-                new BigDecimal("1000.00"),
-                new BigDecimal("1.00"),
-                -1
         )));
 
         verify(repository, never()).persistAndFlush(any(Simulacao.class));

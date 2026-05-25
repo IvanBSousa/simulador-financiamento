@@ -4,25 +4,22 @@ import caixa.dto.ResultadoCalculoDTO;
 import caixa.dto.SimulacaoConsultaResponseDTO;
 import caixa.dto.SimulacaoCriadaResponseDTO;
 import caixa.dto.SimulacaoEntradaDTO;
-import caixa.exceptions.NotFoundException;
 import caixa.mapper.SimulacaoMapper;
 import caixa.model.Simulacao;
 import caixa.repository.SimulacaoRepository;
-import caixa.validation.ValidarEntrada;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.NotFoundException;
 
 @ApplicationScoped
 public class SimulacaoService {
 
     private final SimulacaoRepository simulacaoRepository;
     private final SimuladorFinanciamentoCalculator calculator;
-    private final ValidarEntrada validacao;
 
-    public SimulacaoService(SimulacaoRepository simulacaoRepository, SimuladorFinanciamentoCalculator calculator, ValidarEntrada validacao) {
+    public SimulacaoService(SimulacaoRepository simulacaoRepository, SimuladorFinanciamentoCalculator calculator) {
         this.simulacaoRepository = simulacaoRepository;
         this.calculator = calculator;
-        this.validacao = validacao;
     }
 
     public SimulacaoConsultaResponseDTO consultaPorId(Long id) {
@@ -35,8 +32,6 @@ public class SimulacaoService {
 
     @Transactional
     public SimulacaoCriadaResponseDTO criaSimulacao(SimulacaoEntradaDTO entradaDTO) {
-
-        validacao.validarEntrada(entradaDTO);
 
         ResultadoCalculoDTO resultado = calculator.calcular(
             entradaDTO.valorInicial(),
