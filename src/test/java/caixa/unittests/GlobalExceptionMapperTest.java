@@ -167,9 +167,9 @@ package caixa.unittests;
 import caixa.dto.ErroResponseDTO;
 import caixa.exceptions.BusinessException;
 import caixa.exceptions.GlobalExceptionMapper;
+import caixa.exceptions.NotFoundException;
 import io.vertx.core.http.HttpServerRequest;
 import jakarta.ws.rs.WebApplicationException;
-import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.Response;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -186,23 +186,23 @@ class GlobalExceptionMapperTest {
 
     private GlobalExceptionMapper mapper;
 
-    private HttpHeaders headers;
+    //private HttpHeaders headers;
 
     @BeforeEach
     void setup() throws Exception {
         mapper = new GlobalExceptionMapper();
 
         HttpServerRequest request = Mockito.mock(HttpServerRequest.class);
-        headers = Mockito.mock(HttpHeaders.class);
+        //headers = Mockito.mock(HttpHeaders.class);
 
-        injectField("request", request);
-        injectField("headers", headers);
+        injectField(request);
+        //injectField("headers", headers);
 
         when(request.path()).thenReturn("/api/simulacoes");
     }
 
-    private void injectField(String fieldName, Object value) throws Exception {
-        Field field = GlobalExceptionMapper.class.getDeclaredField(fieldName);
+    private void injectField(Object value) throws Exception {
+        Field field = GlobalExceptionMapper.class.getDeclaredField("request");
         field.setAccessible(true);
         field.set(mapper, value);
     }
@@ -238,8 +238,8 @@ class GlobalExceptionMapperTest {
         @DisplayName("Deve retornar 404 para NotFoundException customizada")
         void shouldReturnNotFoundForCustomNotFoundException() {
 
-            caixa.exceptions.NotFoundException exception =
-                    new caixa.exceptions.NotFoundException(
+            NotFoundException exception =
+                    new NotFoundException(
                             "Recurso não encontrado"
                     );
 
@@ -254,6 +254,8 @@ class GlobalExceptionMapperTest {
             assertEquals("Recurso não encontrado", dto.detalhes());
             assertEquals("/api/simulacoes", dto.path());
         }
+
+
     }
 
 
@@ -270,26 +272,162 @@ class GlobalExceptionMapperTest {
         @DisplayName("Deve retornar 500 para exceção genérica")
         void shouldReturnInternalServerError() {
 
-            RuntimeException exception =
-                    new RuntimeException("Erro inesperado");
+            WebApplicationException webException =
+                    new WebApplicationException("HTTP 500 Internal Server Error");
 
-            Response response = mapper.toResponse(exception);
+            Response response = mapper.toResponse(webException);
 
             assertEquals(500, response.getStatus());
 
             ErroResponseDTO dto = getEntity(response);
 
             assertEquals(500, dto.status());
-            assertEquals("INTERNAL_SERVER_ERROR", dto.erro());
-            assertEquals("Ocorreu um erro interno no servidor.", dto.detalhes());
+            assertEquals("Internal Server Error", dto.erro());
+            assertEquals("HTTP 500 Internal Server Error", dto.detalhes());
             assertEquals("/api/simulacoes", dto.path());
+        }
+
+        @Test
+        void deveCobrirBranchWebApplicationExceptionBadRequest() {
+
+            WebApplicationException exception =
+                    new WebApplicationException(
+                            "Erro de requisição",
+                            Response.Status.BAD_REQUEST
+                    );
+
+            Response response = mapper.toResponse(exception);
+
+            assertNotNull(response);
+
+            assertEquals(400, response.getStatus());
+
+            ErroResponseDTO dto =
+                    (ErroResponseDTO) response.getEntity();
+
+            assertEquals(400, dto.status());
+            assertEquals("Bad Request", dto.erro());
+            assertEquals("Erro de requisição", dto.detalhes());
+            assertEquals("/api/simulacoes", dto.path());
+        }
+
+        @Test
+        void deveCobrirBranchWebApplicationExceptionNotFound() {
+
+            WebApplicationException exception =
+                    new WebApplicationException(
+                            "Recurso não encontrado",
+                            Response.Status.NOT_FOUND
+                    );
+
+            Response response = mapper.toResponse(exception);
+
+            assertNotNull(response);
+
+            assertEquals(404, response.getStatus());
+
+            ErroResponseDTO dto =
+                    (ErroResponseDTO) response.getEntity();
+
+            assertEquals(404, dto.status());
+            assertEquals("Not Found", dto.erro());
+            assertEquals("Recurso não encontrado", dto.detalhes());
+            assertEquals("/api/simulacoes", dto.path());
+        }
+
+        @Test
+        void deveCobrirBranchDefaultComThrowableGenerico() {
+
+            Throwable exception = new RuntimeException("Erro interno");
+
+            Response response = mapper.toResponse(exception);
+
+            assertNotNull(response);
+
+            assertEquals(500, response.getStatus());
+
+            ErroResponseDTO dto =
+                    (ErroResponseDTO) response.getEntity();
+
+            assertEquals(500, dto.status());
+            assertEquals("Internal Server Error", dto.erro());
+
+            assertNotNull(dto.detalhes());
+
+            assertEquals("/api/simulacoes", dto.path());
+        }
+
+        @Test
+        void deveCobrirBranchWebApplicationExceptionComRequestNull() {
+
+            mapper = new GlobalExceptionMapper();
+
+            WebApplicationException exception =
+                    new WebApplicationException(
+                            "Erro sem request",
+                            Response.Status.BAD_REQUEST
+                    );
+
+            Response response = mapper.toResponse(exception);
+
+            assertNotNull(response);
+
+            ErroResponseDTO dto =
+                    (ErroResponseDTO) response.getEntity();
+
+            assertEquals("N/A", dto.path());
         }
 
 
 
+        //////////////////////////////////////////////////////////////
+        @Test
+        void deveCobrirBranchBusinessExceptionBadRequest() throws Exception {
+
+            BusinessException exception =
+                    new BusinessException("COD001", "Erro de negócio");
+
+            Response response = mapper.toResponse(exception);
+
+            assertNotNull(response);
+
+            assertEquals(400, response.getStatus());
+
+            ErroResponseDTO dto =
+                    (ErroResponseDTO) response.getEntity();
+
+            assertEquals(400, dto.status());
+            assertEquals("COD001", dto.erro());
+            assertEquals("Erro de negócio", dto.detalhes());
+            assertEquals("/api/simulacoes", dto.path());
+        }
+
+        @Test
+        void deveCobrirBranchNotFoundException() {
+
+            NotFoundException exception =
+                    new NotFoundException("Não encontrado");
+
+            Response response = mapper.toResponse(exception);
+
+            assertNotNull(response);
+
+            assertEquals(404, response.getStatus());
+
+            ErroResponseDTO dto =
+                    (ErroResponseDTO) response.getEntity();
+
+            assertEquals(404, dto.status());
+            assertEquals("NOT_FOUND", dto.erro());
+            assertEquals("Não encontrado", dto.detalhes());
+        }
 
 
     }
+
+
+
+
 
     @Nested
     @DisplayName("Cenários de borda")
@@ -299,7 +437,7 @@ class GlobalExceptionMapperTest {
         @DisplayName("Deve retornar N/A quando request for null")
         void shouldReturnNAWhenRequestIsNull() throws Exception {
 
-            injectField("request", null);
+            injectField(null);
 
             RuntimeException exception =
                     new RuntimeException("Erro");

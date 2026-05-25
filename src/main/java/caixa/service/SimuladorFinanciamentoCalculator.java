@@ -15,10 +15,6 @@ public class SimuladorFinanciamentoCalculator {
 
     public ResultadoCalculoDTO calcular(BigDecimal valorInicial, BigDecimal valorJurosMensal, int prazoMeses) {
 
-        if (prazoMeses <= 0) {
-            throw new SimulacaoInvalidaException("O prazo minimo e 1.");
-        }
-
         List<MemoriaCalculoDTO> memoriaCalculo = calcularMemoria(valorInicial, valorJurosMensal, prazoMeses);
         BigDecimal valorTotalFinal = memoriaCalculo.getLast().saldoFinal();
         BigDecimal valorTotalJuros = memoriaCalculo.stream()

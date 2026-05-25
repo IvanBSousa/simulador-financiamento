@@ -87,31 +87,31 @@ class SimuladorFinanciamentoCalculatorTest {
         ));
     }
 
-    @Test
-    void deveLancarErroQuandoPrazoForZero() {
-        SimulacaoInvalidaException erro = assertThrows(SimulacaoInvalidaException.class, () -> calculator.calcular(
-                new BigDecimal("1000.00"),
-                new BigDecimal("1.00"),
-                0
-        ));
-
-        assertAll(
-                () -> assertEquals("SIMULACAO_INVALIDA", erro.getCodigo()),
-                () -> assertEquals("O prazo minimo e 1.", erro.getMessage())
-        );
-    }
-
-    @Test
-    void deveLancarErroQuandoPrazoForNegativo() {
-        SimulacaoInvalidaException erro = assertThrows(SimulacaoInvalidaException.class, () -> calculator.calcular(
-                new BigDecimal("1000.00"),
-                new BigDecimal("1.00"),
-                -1
-        ));
-
-        assertAll(
-                () -> assertEquals("SIMULACAO_INVALIDA", erro.getCodigo()),
-                () -> assertEquals("O prazo minimo e 1.", erro.getMessage())
-        );
-    }
+//    @Test
+//    void deveLancarErroQuandoPrazoForZero() {
+//        SimulacaoInvalidaException erro = assertThrows(SimulacaoInvalidaException.class, () -> calculator.calcular(
+//                new BigDecimal("1000.00"),
+//                new BigDecimal("1.00"),
+//                0
+//        ));
+//
+//        assertAll(
+//                () -> assertEquals("SIMULACAO_INVALIDA", erro.getCodigo()),
+//                () -> assertEquals("O prazo minimo e 1.", erro.getMessage())
+//        );
+//    }
+//
+//    @Test
+//    void deveLancarErroQuandoPrazoForNegativo() {
+//        SimulacaoInvalidaException erro = assertThrows(SimulacaoInvalidaException.class, () -> calculator.calcular(
+//                new BigDecimal("1000.00"),
+//                new BigDecimal("1.00"),
+//                -1
+//        ));
+//
+//        assertAll(
+//                () -> assertEquals("SIMULACAO_INVALIDA", erro.getCodigo()),
+//                () -> assertEquals("O prazo minimo e 1.", erro.getMessage())
+//        );
+//    }
 }

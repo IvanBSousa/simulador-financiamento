@@ -9,7 +9,6 @@ import caixa.model.Simulacao;
 import caixa.repository.SimulacaoRepository;
 import caixa.service.SimulacaoService;
 import caixa.service.SimuladorFinanciamentoCalculator;
-//import caixa.validation.ValidarEntrada;
 import caixa.validation.ValidarEntrada;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,6 +33,10 @@ class SimulacaoServiceTest {
 
     private SimulacaoService criarService(SimulacaoRepository repository) {
         return new SimulacaoService(repository, new SimuladorFinanciamentoCalculator(), new ValidarEntrada());
+    }
+
+    private ValidarEntrada validarEntrada() {
+        return new ValidarEntrada();
     }
 
     @Test
@@ -140,6 +143,34 @@ class SimulacaoServiceTest {
                 new BigDecimal("1000.00"),
                 new BigDecimal("1.00"),
                 0
+        )));
+
+        verify(repository, never()).persistAndFlush(any(Simulacao.class));
+    }
+
+    @Test
+    void deveLancarErroQuandoValidaSimulacaoComPrazoZero() {
+        SimulacaoRepository repository = mock(SimulacaoRepository.class);
+        SimulacaoService service = criarService(repository);
+
+        assertThrows(SimulacaoInvalidaException.class, () -> validarEntrada().validarEntrada(new SimulacaoEntradaDTO(
+                new BigDecimal("1000.00"),
+                new BigDecimal("1.00"),
+                0
+        )));
+
+        verify(repository, never()).persistAndFlush(any(Simulacao.class));
+    }
+
+    @Test
+    void deveLancarErroQuandoValidaSimulacaoComPrazoNegativo() {
+        SimulacaoRepository repository = mock(SimulacaoRepository.class);
+        SimulacaoService service = criarService(repository);
+
+        assertThrows(SimulacaoInvalidaException.class, () -> validarEntrada().validarEntrada(new SimulacaoEntradaDTO(
+                new BigDecimal("1000.00"),
+                new BigDecimal("1.00"),
+                -1
         )));
 
         verify(repository, never()).persistAndFlush(any(Simulacao.class));
