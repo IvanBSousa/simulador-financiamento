@@ -4,7 +4,7 @@ Este documento descreve o contrato esperado da API.
 Ele deve ser usado como referência para implementação,
 testes, validação manual e execução da aplicação.
 
-### Desenvolvido por Ivan de Bastos Sousa
+>### Desenvolvido por Ivan de Bastos Sousa
 
 
 ## Stacks utilizadas
@@ -13,7 +13,7 @@ testes, validação manual e execução da aplicação.
 * **Framework:** Quarkus
 * **Base de Dados:** H2 Database — Executado de forma 100% nativa, sem necessidade de Docker ou scripts SQL manuais.
 * **Precisão Matemática:** Uso de BigDecimal para evitar erros de arredondamento em cálculos de juros compostos.
-* **Testes e Cobertura:** JUnit 5, Mockito, REST Assured e Jacoco para relatórios de cobertura.
+* **Testes e Cobertura:** JUnit5, Mockito, REST Assured e Jacoco para relatórios de cobertura.
 * **Documentação e Spec-Driven:** OpenAPI / SmallRye OpenAPI (Swagger UI).
 
 ---
@@ -238,5 +238,5 @@ mvn verify
 Após a execução, o relatório HTML do JaCoCo estará disponível em:
 
 ```text
-target/jacoco-report/index.html
+target/site/jacoco/index.html
 ```
