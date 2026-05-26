@@ -129,6 +129,26 @@ class SimulacaoResourceIntegrationTest {
     }
 
     @Test
+    void deveRetornarBadRequestQuandoHouverValorNulo() {
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+                        {
+                          "valorInicial": null,
+                          "taxaJurosMensal": 1.00,
+                          "prazoMeses": 12
+                        }
+                        """)
+                .when()
+                .post("/simulacoes")
+                .then()
+                .statusCode(400)
+                .body(containsString("valor inicial deve ser informado"));
+
+        assertEquals(0, simulacaoRepository.count());
+    }
+
+    @Test
     void deveRetornarNotFoundQuandoSimulacaoNaoExistir() {
         given()
                 .accept(ContentType.JSON)

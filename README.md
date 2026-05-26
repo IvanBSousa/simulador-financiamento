@@ -1,84 +1,242 @@
-# simulador-financiamento
+# Especificação da API de simulação de financiamento
 
-This project uses Quarkus, the Supersonic Subatomic Java Framework.
+Este documento descreve o contrato esperado da API.
+Ele deve ser usado como referência para implementação,
+testes, validação manual e execução da aplicação.
 
-## API specification
+### Desenvolvido por Ivan de Bastos Sousa
 
-The financing simulation API contract is documented in [docs/spec.md](docs/spec.md).
 
-If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
+## Stacks utilizadas
 
-## Running the application in dev mode
+* **Linguagem:** Java 25
+* **Framework:** Quarkus
+* **Base de Dados:** H2 Database — Executado de forma 100% nativa, sem necessidade de Docker ou scripts SQL manuais.
+* **Precisão Matemática:** Uso de BigDecimal para evitar erros de arredondamento em cálculos de juros compostos.
+* **Testes e Cobertura:** JUnit 5, Mockito, REST Assured e Jacoco para relatórios de cobertura.
+* **Documentação e Spec-Driven:** OpenAPI / SmallRye OpenAPI (Swagger UI).
 
-You can run your application in dev mode that enables live coding using:
+---
 
-```shell script
+## Regras de entrada
+
+O payload de entrada representa uma simulação de financiamento com juros compostos mensais.
+
+| Campo             | Tipo    | Obrigatório | Regra                                                                                     |
+|-------------------|---------|-------------|-------------------------------------------------------------------------------------------|
+| `valorInicial`    | decimal | sim         | Deve ser maior que zero e ter no maximo duas casas decimais.                              |
+| `taxaJurosMensal` | decimal | sim         | Deve ser maior que zero e ter no maximo duas casas decimais. O valor é percentual mensal. |
+| `prazoMeses`      | inteiro | sim         | Deve ser maior que zero.                                                                  |
+
+`taxaJurosMensal` deve ser enviado em formato percentual. Exemplo: `1.50` significa `1,50%` ao mês. Como o payload é JSON, o separador decimal esperado e ponto.
+
+Payload válido:
+
+```json
+{
+  "valorInicial": 1000.00,
+  "taxaJurosMensal": 1.50,
+  "prazoMeses": 12
+}
+```
+---
+
+## Cálculo
+
+A API calcula juros compostos mensalmente.
+
+Para cada mês:
+
+```text
+taxaDecimal = taxaJurosMensal / 100
+juroMes = saldoInicial * taxaDecimal
+saldoFinal = saldoInicial + juroMes
+```
+
+Valores monetários calculados são arredondados para duas casas decimais com `HALF_UP`.
+
+Exemplo para `valorInicial = 1000.00`, `taxaJurosMensal = 1.00`, `prazoMeses = 2`:
+
+| Mês | Saldo inicial | Juro do mês | Saldo final |
+|-----|--------------:|------------:|------------:|
+| 1   |       1000.00 |       10.00 |     1010.00 |
+| 2   |       1010.00 |       10.10 |     1020.10 |
+
+---
+
+## Endpoints
+
+### Criar simulação
+
+```http
+POST /simulacoes
+Content-Type: application/json
+```
+
+Payload:
+
+```json
+{
+  "valorInicial": 1000.00,
+  "taxaJurosMensal": 1.00,
+  "prazoMeses": 2
+}
+```
+
+Resposta de sucesso:
+
+```http
+201 Created
+```
+
+```json
+{
+  "id": 1,
+  "valorTotalFinal": 1020.10,
+  "valorTotalJuros": 20.10,
+  "memoriaCalculo": [
+    {
+      "mes": 1,
+      "saldoInicial": 1000,
+      "juroMes": 10,
+      "saldoFinal": 1010
+    },
+    {
+      "mes": 2,
+      "saldoInicial": 1010,
+      "juroMes": 10.10,
+      "saldoFinal": 1020.10
+    }
+  ]
+}
+```
+
+O corpo da resposta de criação deve conter somente `id`, `valorTotalFinal`, `valorTotalJuros` e `memoriaCalculo`.
+
+Resposta para payload invalido:
+
+```http
+400 Bad Request
+```
+
+```json
+{
+  "status": 400,
+  "erro": "BAD_REQUEST",
+  "detalhes": "simulaFinanciamento.entradaDTO.valorInicial: O valor inicial deve ser positivo.",
+  "path": "/simulacoes"
+}
+```
+---
+
+### Consultar simulação por ID
+
+```http
+GET /simulacoes/{id}
+Accept: application/json
+```
+
+Resposta de sucesso:
+
+```http
+200 OK
+```
+
+```json
+{
+  "id": 1,
+  "valorInicial": 1000.5,
+  "taxaJuros": 1.5,
+  "prazo": 2,
+  "valorTotalFinal": 1030.74,
+  "valorTotalJuros": 30.24,
+  "memoriaCalculo": [
+    {
+      "mes": 1,
+      "saldoInicial": 1000.5,
+      "juroMes": 15.01,
+      "saldoFinal": 1015.51
+    },
+    {
+      "mes": 2,
+      "saldoInicial": 1015.51,
+      "juroMes": 15.23,
+      "saldoFinal": 1030.74
+    }
+  ]
+}
+```
+
+Resposta para simulacao inexistente:
+
+```http
+404 Not Found
+```
+
+```json
+{
+  "status": 404,
+  "erro": "NOT_FOUND",
+  "detalhes": "Simulacao com ID 1 nao encontrada!",
+  "path": "/simulacoes/1"
+}
+```
+---
+
+## Executando a aplicação
+
+### Executar o Quarkus em modo desenvolvimento
+
+Para iniciar a aplicação em modo desenvolvimento com hot reload:
+
+```bash
 ./mvnw quarkus:dev
 ```
 
-> **_NOTE:_**  Quarkus now ships with a Dev UI, which is available in dev mode only at <http://localhost:8080/q/dev/>.
+Ou utilizando Maven instalado globalmente:
 
-## Packaging and running the application
-
-The application can be packaged using:
-
-```shell script
-./mvnw package
+```bash
+mvn quarkus:dev
 ```
 
-It produces the `quarkus-run.jar` file in the `target/quarkus-app/` directory.
-Be aware that it’s not an _über-jar_ as the dependencies are copied into the `target/quarkus-app/lib/` directory.
+>Link para a interface de desenvolvimento: <http://localhost:8080/q/dev/>.
 
-The application is now runnable using `java -jar target/quarkus-app/quarkus-run.jar`.
+>Link para a documentação SmallRye OpenAPI: <http://localhost:8080/swagger-ui/>.
 
-If you want to build an _über-jar_, execute the following command:
+---
 
-```shell script
-./mvnw package -Dquarkus.package.jar.type=uber-jar
+## Executando os testes
+
+Para executar todos os testes automatizados:
+
+```bash
+./mvnw test
 ```
 
-The application, packaged as an _über-jar_, is now runnable using `java -jar target/*-runner.jar`.
+Ou:
 
-## Creating a native executable
-
-You can create a native executable using:
-
-```shell script
-./mvnw package -Dnative
+```bash
+mvn test
 ```
 
-Or, if you don't have GraalVM installed, you can run the native executable build in a container using:
+---
 
-```shell script
-./mvnw package -Dnative -Dquarkus.native.container-build=true
+## Gerando relatório de cobertura com JaCoCo
+
+Para executar os testes e gerar o relatório de cobertura JaCoCo utilizando a fase `verify`:
+
+```bash
+./mvnw verify
 ```
 
-You can then execute your native executable with: `./target/simulador-financiamento-1.0.0-SNAPSHOT-runner`
+Ou:
 
-If you want to learn more about building native executables, please consult <https://quarkus.io/guides/maven-tooling>.
+```bash
+mvn verify
+```
 
-## Related Guides
+Após a execução, o relatório HTML do JaCoCo estará disponível em:
 
-- REST ([guide](https://quarkus.io/guides/rest)): Build RESTful web services and APIs using Jakarta REST (formerly JAX-RS)
-- JDBC Driver - H2 ([guide](https://quarkus.io/guides/datasource)): Connect to the H2 database via JDBC
-- SmallRye OpenAPI ([guide](https://quarkus.io/guides/openapi-swaggerui)): Generate OpenAPI schemas and serve Swagger UI for REST API documentation
-- REST Jackson ([guide](https://quarkus.io/guides/rest#json-serialisation)): Jackson serialization support for Quarkus REST. This extension is not compatible with the quarkus-resteasy extension, or any of the extensions that depend on it
-- Hibernate ORM with Panache ([guide](https://quarkus.io/guides/hibernate-orm-panache)): Simplified JPA/Hibernate data access layer with active record and repository patterns
-
-## Provided Code
-
-### Hibernate ORM
-
-Create your first JPA entity
-
-[Related guide section...](https://quarkus.io/guides/hibernate-orm)
-
-
-[Related Hibernate with Panache section...](https://quarkus.io/guides/hibernate-orm-panache)
-
-
-### REST
-
-Easily start your REST Web Services
-
-[Related guide section...](https://quarkus.io/guides/getting-started-reactive#reactive-jax-rs-resources)
+```text
+target/jacoco-report/index.html
+```

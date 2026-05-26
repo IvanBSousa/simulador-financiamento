@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 @Schema(name = "SimulacaoRequest", description = "Payload para criar uma simulacao de financiamento")
 public record SimulacaoEntradaDTO(
         @Positive(message = "O valor inicial deve ser positivo.")
-        @NotNull(message = "O valo inicial deve ser informado.")
+        @NotNull(message = "O valor inicial deve ser informado.")
         @Digits(integer = 19, fraction = 2, message = "O valor inicial deve ter até duas casas decimais.")
         @Schema(examples = {"1000", "1000.5", "1000.55"})
         BigDecimal valorInicial,

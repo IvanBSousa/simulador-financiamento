@@ -2,6 +2,7 @@ package caixa.exceptions;
 
 import caixa.dto.ErroResponseDTO;
 import io.vertx.core.http.HttpServerRequest;
+import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
@@ -21,10 +22,14 @@ public class ContraintValidationExceptionMapper implements ExceptionMapper<Const
 
     @Override
     public Response toResponse(ConstraintViolationException exception) {
+        String mensagem = exception.getConstraintViolations().stream()
+                .findFirst()
+                .map(ConstraintViolation::getMessage)
+                .orElse("Payload inválido");
         ErroResponseDTO erroResponse = new ErroResponseDTO(
                 Response.Status.BAD_REQUEST.getStatusCode(),
                 "BAD_REQUEST",
-                exception.getMessage(),
+                mensagem,
                 getPath()
         );
 
